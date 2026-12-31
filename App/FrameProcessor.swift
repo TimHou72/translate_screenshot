@@ -23,12 +23,9 @@ final class FrameProcessor {
         let size = CGSize(width: cgImage.width, height: cgImage.height)
 
         return await withCheckedContinuation { continuation in
-            var resumed = false
+            let box = ResumeBox(continuation: continuation)
             let resumeOnce: ([TextBlock]) -> Void = { blocks in
-                if !resumed {
-                    resumed = true
-                    resumeOnce(blocks)
-                }
+                box.resume(blocks)
             }
             let request = VNRecognizeTextRequest { request, _ in
                 let observations = (request.results as? [VNRecognizedTextObservation]) ?? []
@@ -182,6 +179,24 @@ final class FrameProcessor {
                        green: CGFloat(pixel[1]) / 255,
                        blue: CGFloat(pixel[2]) / 255,
                        alpha: 1)
+    }
+}
+
+/// 保證 CheckedContinuation 只 resume 一次（Vision 回呼與 catch 可能競態）。
+private final class ResumeBox {
+    private var continuation: CheckedContinuation<[TextBlock], Never>?
+    private let lock = NSLock()
+
+    init(continuation: CheckedContinuation<[TextBlock], Never>) {
+        self.continuation = continuation
+    }
+
+    func resume(_ blocks: [TextBlock]) {
+        lock.lock()
+        let pending = continuation
+        continuation = nil
+        lock.unlock()
+        pending?.resume(returning: blocks)
     }
 }
 
