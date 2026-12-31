@@ -124,4 +124,9 @@ final class PiPController: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
                                     didTransitionToRenderSize newRenderSize: CMVideoDimensions) {
         // 不需處理。
     }
+
+    func pictureInPictureController(_ pictureInPictureController: AVPictureInPictureController,
+                                    skipByInterval skipInterval: CMTime) async {
+        // 即時畫面，沒有快轉/倒轉概念。
+    }
 }
