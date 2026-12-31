@@ -1,0 +1,83 @@
+name: FloatingTranslate
+options:
+  bundleIdPrefix: com.floatingtranslate
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+schemes:
+  FloatingTranslate:
+    build:
+      targets:
+        FloatingTranslate: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+
+targets:
+  FloatingTranslate:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: 浮窗翻譯
+        UILaunchScreen: {}
+        UIApplicationSupportsIndirectInputEvents: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        # PiP 浮窗切到其他 App 後持續運作需要 audio background mode 保活
+        UIBackgroundModes:
+          - audio
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: false
+    entitlements:
+      path: App/FloatingTranslate.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.floatingtranslate.app
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.floatingtranslate.app
+        PRODUCT_NAME: FloatingTranslate
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+    dependencies:
+      - target: BroadcastExtension
+        embed: true
+
+  BroadcastExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - BroadcastExtension
+      - Shared
+    info:
+      path: BroadcastExtension/Info.plist
+      properties:
+        CFBundleDisplayName: 浮窗翻譯廣播
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.broadcast-services-upload
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SampleHandler
+          RPBroadcastProcessMode: RPBroadcastProcessModeSampleBuffer
+    entitlements:
+      path: BroadcastExtension/BroadcastExtension.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.floatingtranslate.app
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.floatingtranslate.app.broadcast
+        PRODUCT_NAME: BroadcastExtension
+        SKIP_INSTALL: "YES"
